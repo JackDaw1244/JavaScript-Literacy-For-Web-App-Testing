@@ -2,39 +2,63 @@
 
 A practical reading-first guide for anyone who wants to become comfortable with browser DevTools. No JavaScript development experience is assumed. All examples are small, self-contained, ordinary JavaScript programs using synthetic data. You will read code, make predictions, pause it, inspect runtime values and explain what happened. You do not need to build a website.
 
-## How to use this guide
+## Start here: run your first debugger exercise
 
-This README is the entire course. You do not need a companion website, an HTML file, a server, npm, or a JavaScript course. Each lesson contains a complete JavaScript example with an invocation at the end.
+You only need a browser and this README. Each lesson contains a complete, runnable JavaScript example with a built-in pause point. You do not need to create any files, install software, write HTML, or find an existing application's source code.
 
-### Practice in a blank browser tab
+### Firefox (recommended for this walkthrough)
 
-1. Open a new `about:blank` tab in Firefox, Chrome, or Edge. Use only this empty tab for the examples; do not paste code into the console of a signed-in website.
-2. Open DevTools (usually F12) and select Console. Also locate Debugger in Firefox or Sources in Chrome/Edge.
-3. Read the example and predict the result before executing it.
-4. Copy the full code block into the Console. Read the code first and only execute code you understand; do not bypass browser paste-protection prompts.
-5. To pause inside a function, insert a standalone `debugger;` immediately before the target statement in your copy. Run the block. With DevTools open and debugger-statement pauses enabled, execution should pause there.
-6. Inspect the Call Stack and Scopes, choose the relevant frame, and use the debugger toolbar to step through the remaining statements. Use Resume to finish the example.
-7. Open a fresh blank tab for each lesson or reload the blank page to discard the previous lesson's state.
-
-If your browser provides a Snippets editor (Chrome/Edge: Sources → Snippets), you can save and run the code there instead, placing normal line breakpoints in the snippet. Browser implementations differ, so the `debugger;` approach is the simplest portable starting point. Use the toolbar tooltips for keyboard shortcuts.
-
-For example:
+1. Open a new tab and type `about:blank` into the address bar. Use this empty tab, not a signed-in website.
+2. Press **F12** and open the **Debugger** tab.
+3. Under **Breakpoints**, make sure **Pause on debugger statement** is checked and breakpoints are not globally disabled.
+4. Switch to the **Console** tab. Use the editor-mode toggle beside the input field (or press **Ctrl+B** on Windows/Linux, **Cmd+B** on macOS with the Console focused) to open a multi-line JavaScript editor.
+5. Read the complete example below, then copy it into that editor. Use **Run**, or **Ctrl+Enter** (Windows/Linux) / **Cmd+Return** (macOS). Only run code you understand. If the browser prevents pasting, type the small example yourself rather than bypassing its paste protection.
+6. Firefox will pause when execution reaches `debugger;`. If the Debugger panel does not open automatically, select it. The source shown may have a generated filename; that's normal for code entered through the Console.
+7. In the Debugger, use **Esc** to open a split Console. This is where you can inspect variables while paused. Use **Resume** (the play button) to finish the exercise.
 
 ```javascript
 function greet(name) {
   const message = "Hello, " + name;
-  debugger; // Pause after message has been initialized.
+  debugger; // Pause here.
   return message;
 }
 
 console.log(greet("Reader"));
 ```
 
-At the pause, find `name` and `message` in Scopes. Select the `greet` frame and inspect them in the Console. Resume to see the result.
+**What you should see:**
 
-**Practice routine:** Read → predict → pause → inspect → step → explain. Spend 10–20 minutes per lesson. The goal is to explain execution, not memorize syntax.
+- The debugger is paused inside `greet`.
+- The Call Stack contains a frame named `greet`.
+- Scopes contains `name` and `message`.
+- In the split Console, enter `name` (then Enter). It returns `"Reader"`.
+- Enter `message`. It returns `"Hello, Reader"`.
+- Click Resume. The returned message appears in the Console log.
 
-All examples use fictional local data. The two asynchronous examples fetch an embedded data URL rather than contacting an external service.
+If that works, you are ready for Lesson 1.
+
+### Chrome and Edge
+
+Open `about:blank`, then DevTools → Sources → Snippets. Create a new snippet, paste the entire example, and run it using the Run button. The built-in `debugger;` statement pauses execution as long as breakpoints are active. A snippet can also be opened in the source editor to set regular line breakpoints before running. Alternatively, run these small examples through the blank tab's Console.
+
+### Why there is a debugger statement in every lesson
+
+A line containing `debugger;` is an explicit request to pause execution. It is not a vulnerability or a special browser command. The browser runs the JavaScript normally until it reaches that statement. All the examples include their own pause points so you don't have to search for the relevant source file.
+
+After a pause, **Step over** advances through the function. Depending on where a browser highlights a pause, you may need a first step to reach the next statement, then another step to execute that statement. Always look at the currently highlighted line before inspecting a variable.
+
+For each lesson, use a fresh blank tab (or reload the blank tab) before running the next complete block. Read it, predict a result, run it, inspect the pause, step through the code, and explain what happened.
+
+### If something goes wrong
+
+| Symptom | What to do |
+|---|---|
+| Code runs without pausing | Confirm the Debugger is open, debugger-statement pauses are enabled, and breakpoints are active. Run the whole block again. |
+| The Console editor contains the whole script, not a variable input | Switch to the Debugger while paused, then open the split Console with Esc in Firefox. |
+| A variable is unavailable | Confirm execution is actually paused, select the correct Call Stack frame, then check whether the assignment has completed. |
+| The page seems frozen | The debugger is probably paused. Click Resume. |
+
+All data in this guide is fictional. Both asynchronous examples use embedded data URLs rather than contacting an external service.
 
 ## Debugger mental model
 
@@ -67,6 +91,7 @@ function readCatalog() {
     ]
   };
   const first = catalog.items[0];
+  debugger; // Pause here.
   const title = first.title;
   const optional = catalog.owner.contact?.email;
   return { title, optional, count: catalog.items.length };
@@ -75,9 +100,15 @@ function readCatalog() {
 console.log(readCatalog());
 ```
 
-**Debugger target:** `const title = first.title;`
+**Follow along in DevTools**
 
-**Practice:** Set a breakpoint on the target line. Execute the code block, inspect catalog and first in Scopes, then step over. Evaluate title in the console after the assignment.
+1. Run the entire example. It pauses immediately after `first` is assigned.
+2. In Scopes, expand `catalog` and `first`. Think of `catalog` as a container with two properties: `owner` and `items`. The array's index 0 contains the Notebook object.
+3. In the paused Console, enter `first`. Then enter `first.title`. The second expression returns `"Notebook"`.
+4. Try inspecting `title` before executing its assignment. It is uninitialized; a ReferenceError is expected if evaluated at that point.
+5. Step over until the highlight moves past the `const title` assignment. Enter `title` again; now it returns `"Notebook"`. Resume to finish.
+
+**What this teaches:** The key distinction is that `first.title` is an existing property of an object, while `title` is a new variable that receives that property. The final result is an object containing title, optional (undefined), and count (2).
 
 **Predict before running:**
 
@@ -102,6 +133,7 @@ A parameter is a name in the function definition. An argument is a value supplie
 
 ```javascript
 function formatLabel(name, count = 1) {
+  debugger; // Pause here.
   const label = name + " (" + count + ")";
   return label;
 }
@@ -116,9 +148,14 @@ function prepareLabel() {
 console.log(prepareLabel());
 ```
 
-**Debugger target:** `const label = name +`
+**Follow along in DevTools**
 
-**Practice:** Break inside formatLabel. Observe parameters in Scopes. Step out and inspect display once the caller's assignment finishes. Resume to observe the second invocation.
+1. Run the block. The first pause is inside `formatLabel`. Inspect `name` and `count`; they are `"Notebook"` and `3`.
+2. Step over the label assignment. Inspect `label`; it is now `"Notebook (3)"`.
+3. Select `prepareLabel` in Call Stack. Inspect its `name` and `quantity`. Its `display` is not initialized until the function call returns.
+4. Return to the top frame, then use Step out (or Resume). The second invocation pauses with `count` equal to `1`. Resume again.
+
+**What this teaches:** Arguments go into a function and the return value comes back. The same function may run multiple times with different inputs.
 
 **Predict before running:**
 
@@ -148,6 +185,7 @@ function examineScope() {
   {
     const status = "inner";
     const details = { count: 2 };
+    debugger; // Pause here.
     details.count += 1;
     note = status + ": " + details.count;
   }
@@ -158,9 +196,14 @@ function examineScope() {
 console.log(examineScope());
 ```
 
-**Debugger target:** `details.count += 1;`
+**Follow along in DevTools**
 
-**Practice:** Break on the target line. Inspect Block and Function scopes. Step over and notice the object mutation. Step to the return and try to locate details in Scopes; it is no longer in scope.
+1. Run the block. The pause occurs inside the inner block.
+2. Inspect `status`, `details.count`, and `note`. Expected: `"inner"`, `2`, and `undefined`.
+3. Step over the increment and inspect `details.count` again. It is now 3.
+4. Step over until the summary assignment. The outer `status` is now visible, and `details` is out of scope. Resume.
+
+**What this teaches:** An inaccessible variable is not the same as a variable whose value is undefined. Scope and execution timing both matter.
 
 **Predict before running:**
 
@@ -185,6 +228,7 @@ The call stack shows active function calls, generally newest first. Selecting a 
 
 ```javascript
 function roundPrice(amount) {
+  debugger; // Pause here.
   const rounded = Math.round(amount * 100) / 100;
   return rounded;
 }
@@ -204,9 +248,14 @@ function summarizeOrder() {
 console.log(summarizeOrder());
 ```
 
-**Debugger target:** `const rounded = Math.round`
+**Follow along in DevTools**
 
-**Practice:** Break inside roundPrice. Select each of the three frames and inspect its variables. Return to the top frame before stepping out. Repeat with a breakpoint at const subtotal and compare step over with step into.
+1. Run the block. Find the active `roundPrice` frame in the Call Stack.
+2. In that frame, inspect `amount`. It is 8.25.
+3. Click the `calculateSubtotal` frame and inspect `price` and `qty`. Click `summarizeOrder` and inspect `unitPrice` and `quantity`.
+4. Return to `roundPrice`, Step over the assignment, then Step out to its caller. Resume to see the final subtotal.
+
+**What this teaches:** Clicking stack frames changes the context you inspect, not the instruction executing. The top frame is normally the most recent function call.
 
 **Predict before running:**
 
@@ -232,6 +281,7 @@ if executes a branch only when its condition is truthy. === compares without coe
 ```javascript
 function chooseMessage(item) {
   const label = item.title ?? "Untitled";
+  debugger; // Pause here.
   if (item.available && item.quantity > 0) {
     return label + ": ready";
   }
@@ -247,9 +297,14 @@ function checkStock() {
 console.log(checkStock());
 ```
 
-**Debugger target:** `if (item.available && item.quantity > 0)`
+**Follow along in DevTools**
 
-**Practice:** Put breakpoints on both return lines. Predict which triggers when you execute the code block. Try a conditional breakpoint in the local example on the if line with item.quantity === 0, then remove it.
+1. Run and inspect `item` at the pause.
+2. Evaluate `item.available`, `item.quantity > 0`, and the complete condition `item.available && item.quantity > 0` individually. The results are true, false, and false.
+3. Step over until you reach a return statement. Predict the message before resuming.
+4. Resume and compare the result with your prediction.
+
+**What this teaches:** A true flag does not guarantee a branch will run: all required conditions must be satisfied.
 
 **Predict before running:**
 
@@ -279,6 +334,7 @@ function transformItems() {
     { id: 102, name: "Pencil", active: false }
   ];
   const visible = items.filter(item => item.active);
+  debugger; // Pause here.
   const names = visible.map(({ name }) => name);
   const { id, name: title } = visible[0];
   const copy = { ...visible[0], name: "Journal" };
@@ -288,9 +344,14 @@ function transformItems() {
 console.log(transformItems());
 ```
 
-**Debugger target:** `const names = visible.map`
+**Follow along in DevTools**
 
-**Practice:** Break on the target line, inspect visible, step over and inspect names. Then inspect title, copy and original once their assignments finish.
+1. Run and inspect `items` and `visible`. The original array has two objects; the filtered array has one.
+2. Step over the map assignment and inspect `names`. It contains just `"Notebook"`.
+3. Step over the destructuring assignment. Inspect `id` and `title`.
+4. Step over the spread assignment. Compare `copy.name` and `items[0].name` before resuming.
+
+**What this teaches:** Map transforms data, filter selects data, and destructuring extracts values. Reading these operations is much more useful here than memorizing framework syntax.
 
 **Predict before running:**
 
@@ -318,8 +379,11 @@ async function readDemoResponse() {
   const fixture = { data: { title: "Notebook", count: 2 } };
   const url = "data:application/json," +
     encodeURIComponent(JSON.stringify(fixture));
+  debugger; // Pause 1: before fetch.
   const response = await fetch(url);
+  debugger; // Pause 2: after fetch.
   const body = await response.json();
+  debugger; // Pause 3: after parsing.
   const title = body.data.title;
   return { title, status: response.status, count: body.data.count };
 }
@@ -327,9 +391,14 @@ async function readDemoResponse() {
 readDemoResponse().then(result => console.log(result));
 ```
 
-**Debugger target:** `const body = await response.json();`
+**Follow along in DevTools**
 
-**Practice:** Set a breakpoint (or insert a debugger statement) immediately before each of the const response and const body statements. Compare Scopes before and after the awaited fetch. Step over JSON parsing and inspect body. If your browser supports pausing on fetch for data URLs, try a URL breakpoint containing data:application/json; otherwise use the source breakpoints. No server is required.
+1. Run the block. At pause 1, inspect `fixture` and `url`. `response` has not been assigned yet.
+2. Resume to pause 2. Inspect `response.status` (200). The response exists, but `body` has not been initialized.
+3. Resume to pause 3. Inspect `body` and `body.data.title`. You can now access the parsed object and its title.
+4. Resume to finish. Asynchronous code can be suspended and resumed; the checkpoints make the difference visible.
+
+**What this teaches:** The first await waits for a Response object; the second waits for its parsed body. A variable cannot be read before its assignment finishes.
 
 **Predict before running:**
 
@@ -356,6 +425,7 @@ A closure is a function plus access to its lexical environment. A returned funct
 function createCounter(start) {
   let count = start;
   return function increment() {
+    debugger; // Pause here.
     count += 1;
     return count;
   };
@@ -372,9 +442,14 @@ function observeState() {
 console.log(observeState());
 ```
 
-**Debugger target:** `count += 1;`
+**Follow along in DevTools**
 
-**Practice:** Break inside increment. Inspect the enclosing scope that holds count. Step over the increment and compare the value on the next call.
+1. Run the block. At the first pause, inspect `count` in the enclosing scope. It is 10.
+2. Step over the increment and inspect `count` again; it is 11.
+3. Resume to the second invocation. Its count is still 11 before the increment, even though the outer function already returned.
+4. Resume to the third invocation. It starts at 0 because it belongs to a different closure. Resume to finish.
+
+**What this teaches:** A closure can preserve state between calls. Different calls to the outer function can create independent state.
 
 **Predict before running:**
 
@@ -408,6 +483,7 @@ output.textContent = "Waiting for a click";
 document.body.append(button, output);
 
 function renderMessage(target, message) {
+  debugger; // Pause here.
   target.textContent = message;
 }
 
@@ -419,9 +495,15 @@ function handleDemoRender(event) {
 button.addEventListener("click", handleDemoRender);
 ```
 
-**Debugger target:** `target.textContent = message;`
+**Follow along in DevTools**
 
-**Practice:** Insert `debugger;` immediately before the target assignment, execute the block, and click the button on the blank page. Inspect `target` and `message`. Select the calling frame to inspect `event`, then return to the top frame and step over the assignment. Alternatively, inspect the output element and set a DOM mutation breakpoint on subtree changes if available.
+1. Run the block. It adds a button and a paragraph to the blank page. There is no pause yet because the callback has not run.
+2. Click the newly created **Render message** button on the page. The debugger pauses inside `renderMessage`.
+3. Inspect `message` and `target.textContent`. The message is ready, but the paragraph still says Waiting for a click.
+4. Select the `handleDemoRender` caller to inspect `event`, then return to the top frame.
+5. Step over the DOM assignment, inspect `target.textContent` again, and resume. The paragraph changes.
+
+**What this teaches:** Registering an event listener does not execute it. The callback runs when the event occurs.
 
 **Predict before running:**
 
@@ -445,7 +527,9 @@ button.addEventListener("click", handleDemoRender);
 Minification shortens names and removes whitespace. Pretty-print helps with formatting, not original naming. Identify inputs, outputs, and each expression's effect. !0 means true; !1 means false; void 0 means undefined; ?. is optional chaining; ?? is a nullish fallback.
 
 ```javascript
-function compactDemo(e){const t=e?.name??"Guest",n=!!e?.active;return{label:t,active:n,ready:!0,missing:void 0}}
+function compactDemo(e){
+  debugger; // Pause here.
+  const t=e?.name??"Guest",n=!!e?.active;return{label:t,active:n,ready:!0,missing:void 0}}
 
 function readCompact() {
   return compactDemo({ name: "Morgan", active: 0 });
@@ -454,9 +538,13 @@ function readCompact() {
 console.log(readCompact());
 ```
 
-**Debugger target:** `function compactDemo(e)`
+**Follow along in DevTools**
 
-**Practice:** Place a breakpoint on the compact function line, or insert `debugger;` just inside its opening brace and execute the code block, inspect e, then step through available column locations if your debugger offers them. Explain the function in plain English before revealing the answers.
+1. Run the block. At the pause inside `compactDemo`, inspect `e.name` and `e.active`.
+2. Before proceeding, translate the compact syntax: `?.`, `??`, `!!`, `!0`, and `void 0`.
+3. Resume and compare the output with what you predicted. If needed, pretty-print the source in your debugger and read it again.
+
+**What this teaches:** Minified names carry little meaning. Determine a variable's role from its value and the operations applied to it.
 
 **Predict before running:**
 
@@ -482,6 +570,7 @@ This local catalog uses the same building blocks as the previous lessons. Predic
 ```javascript
 function renderCatalog(message) {
   const target = document.createElement("p");
+  debugger; // Pause 2: before rendering.
   target.textContent = message;
   document.body.append(target);
   return target.textContent;
@@ -507,6 +596,7 @@ async function openCatalog() {
     encodeURIComponent(JSON.stringify(payload));
   const reply = await fetch(url);
   const parsed = await reply.json();
+  debugger; // Pause 1: parsed data.
   const summary = formatCatalog(parsed.records);
   return renderCatalog(summary);
 }
@@ -514,9 +604,14 @@ async function openCatalog() {
 openCatalog().then(result => console.log(result));
 ```
 
-**Debugger target:** `Choose your own breakpoint.`
+**Follow along in DevTools**
 
-**Practice:** Choose your own breakpoints. Trace the response after await, select caller frames, inspect records and selected at the right time, then observe renderCatalog. Repeat without instructions until you can explain the whole flow.
+1. Run the complete block. At the first pause, inspect `parsed.records`. Describe where the array came from.
+2. Use Step into on the `formatCatalog` call to enter the next function. Step over the filter call and inspect `selected` and `names` after their respective assignments.
+3. Resume to the second pause inside `renderCatalog`. Inspect `message` and `target.textContent` before the DOM assignment. Step over the assignment, then resume to append the paragraph to the blank page.
+4. Repeat using your own regular source breakpoints, rather than relying on the two built-in pause statements.
+
+**What this teaches:** You have traced asynchronous data into object transformations, a function return, and a DOM update.
 
 **Predict before running:**
 
@@ -536,6 +631,20 @@ openCatalog().then(result => console.log(result));
 5. Pause inside renderCatalog on the textContent assignment, step over, and observe target before and after. Continue to document.body.append(target) to see the element appear in the live DOM.
 
 </details>
+
+## Your first regular line breakpoint
+
+You have been using `debugger;` to guarantee a predictable starting point. Now practice setting a breakpoint using the browser itself.
+
+1. Run Lesson 1 again in a fresh blank tab. Wait for the built-in pause.
+2. In the debugger's source pane, find the next executable line, `const title = first.title;`.
+3. Click its line number in the gutter. A breakpoint marker should appear. This is a browser-managed breakpoint, not a change to the JavaScript.
+4. Click Resume. Execution stops again on that line, before the assignment executes.
+5. Step over and inspect `title`. Resume to finish. Remove the breakpoint by clicking its marker again.
+
+To practice repeated runs with stable source locations in Chrome or Edge, create a snippet, set a breakpoint on an executable line, remove the `debugger;` statements from your own snippet, and rerun it. In Firefox, Console-evaluated scripts may have generated source names or change identity between runs; re-entering the code may require placing the breakpoint again.
+
+When you can identify the right line without a supplied pause point, you have learned the underlying debugger skill rather than just following the tutorial.
 
 ## Syntax reference
 
@@ -584,3 +693,9 @@ openCatalog().then(result => console.log(result));
 - [ ] Complete the capstone without relying on hints.
 
 You have finished the guide when you can read unfamiliar JavaScript, predict where execution will go, and verify your interpretation using the debugger. Revisit the capstone until you can complete it without the suggested breakpoint locations.
+
+## Further reading
+
+- [Firefox Web Console: JavaScript input interpreter](https://source.firefox.dev/docs/devtools-user/web_console/the_command_line_interpreter/index.html) — running multi-line examples.
+- [Firefox Debugger: stepping through code](https://source.firefox.dev/docs/devtools-user/debugger/how_to/step_through_code/index.html) — stepping controls and the split Console.
+- [Chrome DevTools: JavaScript snippets](https://developer.chrome.com/docs/devtools/javascript/snippets) — creating and running reusable snippets.
